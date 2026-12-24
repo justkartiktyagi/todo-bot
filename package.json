@@ -1,0 +1,7 @@
+{
+  "name": "todo-bot",
+  "type": "module",
+  "scripts": { "dev": "node --env-file=.env server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@supabase/supabase-js": "^2", "express": "^5" }
+}

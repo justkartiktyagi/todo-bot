@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our to-do list</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f1;--ink:#14332b;--line:#b9ccc5;--go:#0f7a5c}
+@media(prefers-color-scheme:dark){:root{--bg:#10201b;--ink:#e3efea;--line:#335148;--go:#3fbf96}}
+body{margin:0 auto;max-width:28rem;padding:2rem 1rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+input,button{font:inherit;padding:.7rem;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;box-sizing:border-box}
+input{width:100%;margin-bottom:.5rem}button{cursor:pointer;border-color:var(--go)}
+li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+ul{list-style:none;padding:0}
+</style></head><body>
+<h1>What’s left today?</h1>
+<form id="login" hidden>
+  <input name="phone" placeholder="WhatsApp number, e.g. 9198XXXXXXXX" required>
+  <input name="password" type="password" placeholder="Password" required>
+  <input name="code" placeholder="Invite code (sign up only)">
+  <button value="login">Log in</button> <button value="signup">Sign up</button>
+  <p id="msg"></p>
+</form>
+<section id="app" hidden>
+  <form id="add"><input name="title" placeholder="New task" required><button>Add task</button></form>
+  <ul id="list"></ul>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+const api = (url, body) => fetch('/api/' + url, body && {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+async function load() {
+  const r = await api('tasks');
+  $('login').hidden = r.ok; $('app').hidden = !r.ok;
+  if (!r.ok) return;
+  $('list').replaceChildren(...(await r.json()).map((t) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.textContent = 'Done';
+    b.onclick = async () => { await api(`tasks/${t.id}/done`, {}); load(); };
+    li.append(t.title, b);
+    return li;
+  }));
+}
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await api(e.submitter.value, Object.fromEntries(new FormData(e.target)));
+  if (r.ok) load(); else $('msg').textContent = (await r.json()).error;
+};
+$('add').onsubmit = async (e) => {
+  e.preventDefault();
+  await api('tasks', Object.fromEntries(new FormData(e.target)));
+  e.target.reset(); load();
+};
+load();
+</script></body></html>
