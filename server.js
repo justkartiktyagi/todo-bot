@@ -5,8 +5,9 @@ import page from './page.js';
 
 const env = process.env;
 const db = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY);
-app.get('/', (req, res) => res.type('html').send(page));
 const app = express();
+app.get('/', (req, res) => res.type('html').send(page));
+
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
 app.use(express.static('public'));
 
