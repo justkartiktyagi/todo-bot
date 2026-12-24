@@ -144,6 +144,9 @@ app.get('/api/remind', async (req, res) => {
   }
   res.json({ sent });
 });
-
+app.get('/privacy', (req, res) => res.send(
+  'This private to-do app stores your phone number and tasks only to send you reminders. ' +
+  'Data is not sold or shared for marketing. To delete your data, contact kartik20tyagi05@gmail.com.'
+));
 if (!env.VERCEL) app.listen(3000, () => console.log('http://localhost:3000'));
 export default app;
