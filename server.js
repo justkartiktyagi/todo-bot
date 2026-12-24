@@ -1,11 +1,10 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { readFileSync } from 'node:fs';
+import page from './page.js';
 
 const env = process.env;
 const db = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY);
-const page = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8');
 app.get('/', (req, res) => res.type('html').send(page));
 const app = express();
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
